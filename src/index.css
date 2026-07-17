@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Reset border radius universally just in case */
+  * {
+    border-radius: 0px !important;
+  }
+}
+
+@layer components {
+  .brutal-border {
+    @apply border-[2px] border-on-surface;
+  }
+
+  .brutal-border-4 {
+    @apply border-[4px] border-on-surface;
+  }
+
+  /* Hard shadows using the outline color (or text color) */
+  .brutal-shadow {
+    box-shadow: 4px 4px 0px 0px var(--tw-shadow-color, theme('colors.on-surface'));
+  }
+  
+  .brutal-shadow-lg {
+    box-shadow: 8px 8px 0px 0px var(--tw-shadow-color, theme('colors.on-surface'));
+  }
+
+  /* Button specific shadows that compress on hover */
+  .brutal-shadow-button {
+    box-shadow: 4px 4px 0px 0px var(--tw-shadow-color, theme('colors.on-surface'));
+    transition: transform 0.1s ease-in-out, box-shadow 0.1s ease-in-out;
+  }
+
+  .brutal-shadow-button:hover, .brutal-shadow-button:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0px 0px var(--tw-shadow-color, theme('colors.on-surface'));
+  }
+
+  /* Dark mode phosphor effect if desired, but sticking to hard lines for brutalism */
+  .dark .brutal-border, .dark .brutal-border-4 {
+    @apply border-on-surface;
+  }
+
+  /* Simple dither effect emulation for images */
+  .dither-img {
+    filter: contrast(1.2) grayscale(100%);
+    mix-blend-mode: multiply;
+  }
+  
+  .dark .dither-img {
+    filter: contrast(1.2) grayscale(100%) invert(100%);
+    mix-blend-mode: screen;
+  }
+
+  .bg-grid-pattern {
+    background-image: linear-gradient(to right, theme('colors.on-surface') 1px, transparent 1px),
+                      linear-gradient(to bottom, theme('colors.on-surface') 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+}
