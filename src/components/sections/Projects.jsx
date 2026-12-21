@@ -1,11 +1,11 @@
 import React from 'react';
 import { ProjectCard } from '../ui/ProjectCard';
+import ScrollStack, { ScrollStackItem } from '../ui/ScrollStack';
 
 export const Projects = () => {
   const projectsData = [
     {
       year: '2023',
-      status: 'STABLE',
       title: 'Data_Core Visualizer',
       description: 'A high-density data visualization tool built for raw metric analysis. Stripped of all aesthetic fluff.',
       version: 'V 2.4',
@@ -15,18 +15,15 @@ export const Projects = () => {
     },
     {
       year: '2022',
-      status: 'ACTIVE',
       title: 'Terminal Commerce',
       description: 'An e-commerce platform that forces users to checkout via command-line interface. Highly secure, highly hostile UX.',
       version: 'BETA',
       image: '',
       stack: ['Stripe API', 'Node.js'],
-      reverse: true,
       markerColor: 'bg-light-on-surface dark:bg-dark-on-surface'
     },
     {
       year: '2020',
-      status: 'LEGACY',
       title: 'Protocol_Zero',
       description: 'My initial foray into decentralized mesh networks. A proof of concept that mostly just crashed routers.',
       version: 'ARCHIVE',
@@ -56,14 +53,23 @@ export const Projects = () => {
         </div>
       </div>
       
-      <div className="relative flex flex-col gap-xl py-lg">
-        {/* Timeline Spine */}
-        <div className="absolute left-4 md:left-1/2 top-0 bottom-0 w-0 border-l-2 border-dashed border-light-outline dark:border-dark-outline -translate-x-1/2"></div>
-        
-        {projectsData.map((project, idx) => (
-          <ProjectCard key={idx} {...project} />
+      <ScrollStack
+        useWindowScroll={true}
+        stackPosition="12%"
+        itemStackDistance={22}
+        itemDistance={100}
+        holdDistance={160}
+      >
+        {projectsData.map((project) => (
+          <ScrollStackItem
+            key={project.title}
+            data-no-ghostfibers
+            itemClassName="group cursor-pointer"
+          >
+            <ProjectCard {...project} />
+          </ScrollStackItem>
         ))}
-      </div>
+      </ScrollStack>
     </section>
   );
 };

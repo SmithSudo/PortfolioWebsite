@@ -59,7 +59,7 @@
   }
 
   /* Reset border radius universally just in case */
-  *:not(.intro-chromatic-card) {
+  *:not(.intro-chromatic-card):not(.scroll-stack-card):not(.scroll-stack-card__shade) {
     border-radius: 0px !important;
   }
 }

@@ -1,64 +1,59 @@
 import React from 'react';
 
-export const ProjectCard = ({ 
-  title, 
-  description, 
-  status, 
-  year, 
-  image, 
-  version, 
-  stack, 
-  reverse = false,
+export const ProjectCard = ({
+  title,
+  description,
+  year,
+  image,
+  version,
+  stack,
   markerColor = 'bg-electric-blue'
 }) => {
-  const rowClass = reverse ? 'md:flex-row-reverse' : 'md:flex-row';
-  const textSideClass = reverse ? 'md:pl-xl items-start text-left' : 'md:pr-xl items-end text-right';
-  const cardSideClass = reverse ? 'md:pr-xl' : 'md:pl-xl';
-  const hoverTranslate = reverse ? 'hover:-translate-x-1' : 'hover:translate-x-1';
-  
-  const statusColors = {
-    'STABLE': 'bg-electric-blue-soft text-on-electric-blue-soft dark:bg-electric-blue dark:text-on-electric-blue',
-    'ACTIVE': 'bg-electric-blue text-on-electric-blue',
-    'LEGACY': 'bg-light-surface-container text-light-secondary dark:bg-dark-surface-container-high dark:text-dark-secondary'
-  };
-  const statusColor = statusColors[status] || 'bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface';
-
   return (
-    <div className={`relative flex flex-col ${rowClass} items-center gap-lg w-full`}>
-      <div className={`absolute left-4 md:left-1/2 -translate-x-1/2 w-4 h-4 ${markerColor} brutal-border z-20`}></div>
-      
-      <div className={`w-full md:w-1/2 flex flex-col ${textSideClass}`}>
-        <span className="font-code-sm text-light-secondary dark:text-dark-secondary mb-1">[ {year} ]</span>
-        <div className={`border border-light-outline dark:border-dark-outline ${statusColor} px-2 py-0.5 text-[10px] font-label-bold mb-2`}>
-          STATUS: {status}
+    <article className="flex flex-col flex-1 justify-between gap-6 w-full">
+      <div className="pb-4 border-b border-[rgba(34,76,165,0.12)] dark:border-[rgba(255,255,255,0.08)] flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3 min-w-0">
+          <span className={`w-2.5 h-2.5 shrink-0 ${markerColor} border border-[rgba(34,76,165,0.28)] dark:border-[rgba(130,155,255,0.32)]`} aria-hidden="true" />
+          <span className="font-code-sm text-[11px] text-[#334155] dark:text-[#cbd5e1] shrink-0">[ {year} ]</span>
+          <span className="font-label-bold text-[12px] uppercase tracking-wider text-[#0f172a] dark:text-[#f8fafc] truncate">
+            {title}
+          </span>
+        </div>
+        <span className="bg-[rgba(52,48,196,0.08)] border border-[rgba(34,76,165,0.2)] text-[#1e3a8a] dark:bg-[rgba(34,76,165,0.2)] dark:border-[rgba(130,155,255,0.26)] dark:text-[#e0e7ff] font-code-sm text-[11px] px-2.5 py-0.5 shrink-0">
+          {version}
+        </span>
+      </div>
+
+      <div className="flex flex-col md:flex-row flex-1 gap-6 md:gap-8">
+        <div className={`h-52 md:h-auto md:min-h-[15.5rem] md:w-5/12 border border-[rgba(34,76,165,0.12)] dark:border-[rgba(255,255,255,0.08)] overflow-hidden relative bg-[rgba(52,48,196,0.04)] dark:bg-[rgba(10,14,38,0.45)] ${!image ? 'flex justify-center items-center' : ''}`}>
+          <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-[#3430c4] dark:border-[#8eb2ea] z-20" />
+          <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-[#3430c4] dark:border-[#8eb2ea] z-20" />
+
+          {image ? (
+            <img className="w-full h-full object-cover dither-img group-hover:scale-105 transition-transform duration-500" src={image} alt={title} />
+          ) : (
+            <span className="material-symbols-outlined text-[64px] text-[#334155]/50 dark:text-[#cbd5e1]/40">shopping_cart</span>
+          )}
+        </div>
+
+        <div className="flex flex-col justify-between gap-6 md:w-7/12 py-1">
+          <div>
+            <h3 className="font-label-bold text-xl md:text-2xl uppercase tracking-[0.04em] mb-4 text-[#0f172a] dark:text-[#f8fafc] group-hover:text-[#3430c4] dark:group-hover:text-[#8eb2ea] transition-colors">
+              {title}
+            </h3>
+            <p className="font-body-lg text-[16px] md:text-[17.5px] leading-[1.65] text-[#334155] dark:text-[#cbd5e1]">
+              {description}
+            </p>
+          </div>
+          <div className="pt-4 border-t border-[rgba(34,76,165,0.12)] dark:border-[rgba(255,255,255,0.08)] flex flex-wrap gap-2">
+            {stack.map((tech, idx) => (
+              <span key={idx} className="bg-[rgba(52,48,196,0.08)] border border-[rgba(34,76,165,0.2)] text-[#1e3a8a] dark:bg-[rgba(34,76,165,0.2)] dark:border-[rgba(130,155,255,0.26)] dark:text-[#e0e7ff] px-2.5 py-1 font-code-sm text-[11px] uppercase tracking-[0.06em]">
+                {tech}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
-      
-      <div className={`w-full md:w-1/2 ${cardSideClass}`}>
-        <article data-no-ghostfibers className={`flex flex-col border border-light-outline dark:border-dark-outline bg-light-surface/75 dark:bg-dark-surface-container/75 backdrop-blur-sm brutal-shadow-lg group ${hoverTranslate} transition-transform cursor-pointer`}>
-          <div className={`h-48 border-b border-light-outline dark:border-dark-outline overflow-hidden relative bg-light-surface-container dark:bg-dark-surface-container-high ${!image ? 'flex justify-center items-center' : ''}`}>
-            <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-electric-blue dark:border-dark-outline-glow z-20"></div>
-            <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-electric-blue dark:border-dark-outline-glow z-20"></div>
-            
-            {image ? (
-              <img className="w-full h-full object-cover dither-img group-hover:scale-105 transition-transform duration-500" src={image} alt={title} />
-            ) : (
-              <span className="material-symbols-outlined text-[64px] text-light-secondary dark:text-dark-secondary opacity-50">shopping_cart</span>
-            )}
-            
-            <div className="absolute top-2 right-2 bg-light-on-surface text-light-surface dark:bg-dark-on-surface dark:text-dark-surface font-code-sm px-2 py-1">{version}</div>
-          </div>
-          <div className="p-md flex flex-col">
-            <h3 className="font-label-bold text-label-bold uppercase mb-2 text-light-on-surface dark:text-dark-on-surface group-hover:text-electric-blue dark:group-hover:text-electric-blue-glow transition-colors">{title}</h3>
-            <p className="font-body-md text-body-md text-light-secondary dark:text-dark-secondary mb-4">{description}</p>
-            <div className="flex gap-2">
-              {stack.map((tech, idx) => (
-                <span key={idx} className="border border-light-outline dark:border-dark-outline px-1 font-code-sm text-[10px] uppercase text-light-secondary dark:text-dark-secondary">{tech}</span>
-              ))}
-            </div>
-          </div>
-        </article>
-      </div>
-    </div>
+    </article>
   );
 };
