@@ -1,5 +1,7 @@
 import React from 'react';
-import { Tag } from '../ui/Tag';
+import './Qualifications.css';
+
+const CORE_PROTOCOLS = ['C/C++', 'HTML', 'MySQL', 'Rust', 'CSS', 'JS', 'GIT'];
 
 export const Qualifications = () => {
   return (
@@ -26,45 +28,49 @@ export const Qualifications = () => {
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-margin">
           {/* Roles */}
-          <div data-no-heatwave className="flex flex-col gap-md border border-light-outline dark:border-dark-outline p-md bg-light-surface/75 dark:bg-dark-surface-container/75 backdrop-blur-sm brutal-shadow">
-            <div className="flex items-center gap-2 border-b border-light-outline-strong dark:border-dark-outline pb-2 mb-2 text-light-on-surface dark:text-dark-on-surface">
-              <span className="material-symbols-outlined">school</span>
-              <h3 className="font-label-bold text-label-bold uppercase">Education</h3>
-            </div>
-            
-            <div className="flex gap-4 items-start group">
-              <div className="mt-1 w-3 h-3 bg-electric-blue border border-electric-blue group-hover:bg-electric-blue-glow transition-colors"></div>
-              <div className="flex flex-col">
-                <span className="font-label-bold text-label-bold text-light-on-surface dark:text-dark-on-surface">Lead Architect @ TechCorp</span>
-                <span className="font-code-sm text-code-sm text-light-secondary dark:text-dark-secondary">2021 - PRESENT</span>
-                <p className="font-body-md text-body-md text-light-on-surface dark:text-dark-on-surface mt-1">Orchestrated the migration of monolithic legacy systems into highly decoupled brutalist microservices.</p>
+          <div data-no-heatwave className="quals-glass-card">
+            <div className="quals-glass-card__content">
+              <div className="quals-card-header">
+                <span className="material-symbols-outlined quals-card-icon">school</span>
+                <h3 className="font-label-bold text-label-bold uppercase quals-card-title">Education</h3>
               </div>
-            </div>
-            
-            <div className="flex gap-4 items-start group">
-              <div className="mt-1 w-3 h-3 bg-light-surface-container dark:bg-dark-surface-container-high border border-light-outline dark:border-dark-outline group-hover:bg-electric-blue transition-colors"></div>
-              <div className="flex flex-col">
-                <span className="font-label-bold text-label-bold text-light-on-surface dark:text-dark-on-surface">Frontend Mercenary @ Startup.io</span>
-                <span className="font-code-sm text-code-sm text-light-secondary dark:text-dark-secondary">2018 - 2021</span>
-                <p className="font-body-md text-body-md text-light-on-surface dark:text-dark-on-surface mt-1">Built responsive, high-performance UIs while strictly adhering to 4px baseline grids.</p>
+
+              <div className="quals-edu-list">
+                <div className="quals-edu-entry">
+                  <div className="quals-edu-dot" aria-hidden="true" />
+                  <div className="flex flex-col">
+                    <span className="font-label-bold text-label-bold quals-edu-title">Lead Architect @ TechCorp</span>
+                    <span className="font-code-sm text-code-sm quals-edu-date">2021 - PRESENT</span>
+                    <p className="font-body-md text-body-md quals-edu-desc">Orchestrated the migration of monolithic legacy systems into highly decoupled brutalist microservices.</p>
+                  </div>
+                </div>
+
+                <div className="quals-edu-entry">
+                  <div className="quals-edu-dot" aria-hidden="true" />
+                  <div className="flex flex-col">
+                    <span className="font-label-bold text-label-bold quals-edu-title">Frontend Mercenary @ Startup.io</span>
+                    <span className="font-code-sm text-code-sm quals-edu-date">2018 - 2021</span>
+                    <p className="font-body-md text-body-md quals-edu-desc">Built responsive, high-performance UIs while strictly adhering to 4px baseline grids.</p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
           {/* Skills */}
-          <div data-no-heatwave className="flex flex-col gap-md border border-light-outline dark:border-dark-outline p-md bg-light-surface/75 dark:bg-dark-surface-container/75 backdrop-blur-sm brutal-shadow">
-            <div className="flex items-center gap-2 border-b border-light-outline-strong dark:border-dark-outline pb-2 mb-2 text-light-on-surface dark:text-dark-on-surface">
-              <span className="material-symbols-outlined">code_blocks</span>
-              <h3 className="font-label-bold text-label-bold uppercase">Core Protocols</h3>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Tag>C/C++</Tag>
-              <Tag>HTML</Tag>
-              <Tag>MySQL</Tag>
-              <Tag>Rust</Tag>
-              <Tag>CSS</Tag>
-              <Tag>JS</Tag>
-              <Tag>GIT</Tag>
+          <div data-no-heatwave className="quals-glass-card">
+            <div className="quals-glass-card__content">
+              <div className="quals-card-header">
+                <span className="material-symbols-outlined quals-card-icon">code_blocks</span>
+                <h3 className="font-label-bold text-label-bold uppercase quals-card-title">Core Protocols</h3>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {CORE_PROTOCOLS.map((protocol) => (
+                  <span key={protocol} className="quals-protocol-tag font-code-sm text-code-sm">
+                    {protocol}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         </div>

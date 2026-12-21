@@ -10,6 +10,17 @@ const resolveOffset = (value, size) => {
   return parseFloat(text) || 0;
 };
 
+const getLayoutTop = (element, stop = null) => {
+  let top = 0;
+  let node = element;
+  while (node && node !== stop) {
+    top += node.offsetTop;
+    node = node.offsetParent;
+    if (node && node !== stop) top += node.clientTop;
+  }
+  return top;
+};
+
 const toLength = value => (typeof value === 'number' ? `${value}px` : value);
 
 const scrollsInside = (node, stop, delta) => {
@@ -41,6 +52,10 @@ const ScrollStack = ({
   baseScale = 0.8,
   dimAmount = 0.2,
   blurAmount = 0,
+  exitBlurAmount = 4.5,
+  exitDimAmount = 0.24,
+  exitScale = 0.04,
+  maxBlur = 6,
   tiltAmount = 0,
   rotationAmount = 0,
   holdDistance = 200,
@@ -65,6 +80,10 @@ const ScrollStack = ({
       baseScale,
       dimAmount,
       blurAmount,
+      exitBlurAmount,
+      exitDimAmount,
+      exitScale,
+      maxBlur,
       tiltAmount,
       rotationAmount,
       holdDistance,
@@ -126,7 +145,10 @@ const ScrollStack = ({
       const heights = slots.map(slot => slot.offsetHeight);
       const tops = slots.map(slot => slot.getBoundingClientRect().top);
       const lastPin = stackTop + (slots.length - 1) * offset;
-      const padTop = windowed ? 0 : stackTop;
+      const naturalInnerTop = windowed
+        ? getLayoutTop(inner, null)
+        : inner.getBoundingClientRect().top - viewTop + readScroll();
+      const padTop = windowed ? Math.max(0, stackTop - naturalInnerTop) : stackTop;
       const endHeight =
         settings.holdDistance + (windowed ? 0 : Math.max(0, viewHeight - lastPin - heights[heights.length - 1]));
 
@@ -138,7 +160,7 @@ const ScrollStack = ({
           end.style.height = `${value}px`;
         }) || moved;
 
-      let flow = inner.getBoundingClientRect().top - viewTop + readScroll() + padTop;
+      let flow = naturalInnerTop + padTop;
       points = heights.map((height, i) => {
         const point = flow - stackTop - i * offset;
         flow += height + settings.itemDistance;
@@ -146,7 +168,13 @@ const ScrollStack = ({
       });
       reach = Math.max(40, (heights[0] + settings.itemDistance - offset) / 2);
 
+      const smooth = x => {
+        const t = Math.min(1, Math.max(0, x));
+        return t * t * (3 - 2 * t);
+      };
+
       const depths = slots.map(() => 0);
+      const leaves = slots.map(() => 0);
       let lastCover = 0;
       for (let j = 1; j < slots.length; j++) {
         const pinBefore = viewTop + stackTop + (j - 1) * offset;
@@ -154,6 +182,7 @@ const ScrollStack = ({
         const span = Math.max(1, start - pinBefore - offset);
         const cover = Math.min(1, Math.max(0, (start - tops[j]) / span));
         for (let i = 0; i < j; i++) depths[i] += cover;
+        leaves[j] = 1 - cover;
         lastCover = cover;
       }
 
@@ -162,20 +191,37 @@ const ScrollStack = ({
         const card = slot.firstElementChild;
         if (!card) return;
         const depth = depths[i];
-        const lean = Math.min(depth, 1);
-        const scale = Math.max(Math.min(settings.baseScale, 1), 1 - depth * settings.itemScale);
+        const depthEase = depth <= 1 ? smooth(depth) : depth;
+        const leaveRaw = leaves[i] < 0.002 ? 0 : leaves[i];
+        const leaveEase = smooth(leaveRaw);
+        const lean = Math.min(depthEase, 1);
+
+        const scale = Math.max(
+          Math.min(settings.baseScale, 1),
+          1 - depthEase * settings.itemScale - leaveEase * settings.exitScale
+        );
         const tilt = -lean * settings.tiltAmount;
         const turn = lean * settings.rotationAmount * (i % 2 ? -1 : 1);
-        const blur = depth * settings.blurAmount;
-        const dim = 1 - Math.pow(1 - dimStep, depth);
+        const blurDepthEase = depth <= 1 ? Math.pow(depthEase, 1.5) : 1 + (depth - 1) * 0.5;
+        const blurLeaveEase = Math.pow(leaveEase, 1.8);
+
+        const blur = Math.min(
+          settings.maxBlur,
+          blurDepthEase * settings.blurAmount + blurLeaveEase * settings.exitBlurAmount
+        );
+        const dim = Math.min(
+          0.65,
+          1 - Math.pow(1 - dimStep, depthEase) + leaveEase * settings.exitDimAmount
+        );
         const transform =
-          depth < 0.0005
+          depthEase < 0.0005 && leaveEase < 0.0005
             ? ''
             : `perspective(1200px) rotateX(${tilt.toFixed(2)}deg) rotate(${turn.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+
         write(`transform${i}`, transform, value => {
           card.style.transform = value;
         });
-        write(`filter${i}`, blur > 0.01 ? `blur(${blur.toFixed(2)}px)` : '', value => {
+        write(`filter${i}`, blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : '', value => {
           card.style.filter = value;
         });
         write(`dim${i}`, dim.toFixed(3), value => {
@@ -205,7 +251,7 @@ const ScrollStack = ({
         settleSoon();
         return;
       }
-      current += (goal - current) * (1 - Math.pow(0.9, dt * 60));
+      current += (goal - current) * (1 - Math.pow(0.88, dt * 60));
       if (Math.abs(goal - current) < 0.5) current = goal;
       writeScroll(current);
       if (current === goal) {
@@ -233,16 +279,42 @@ const ScrollStack = ({
 
     const settle = () => {
       rest = 0;
-      if (!settingsRef.current?.snap || gliding || pressed || !points.length) return;
+      if (!settingsRef.current?.snap || gliding || pressed) return;
+      if (frame) {
+        cancelAnimationFrame(frame);
+        update();
+      }
+      if (!points.length) return;
+      const limit = Math.max(0, maxScroll());
+      const snapPoints = points.map(point => Math.min(Math.max(point, 0), limit));
       const now = readScroll();
-      const nearest = points.reduce((best, point) => (Math.abs(point - now) < Math.abs(best - now) ? point : best));
-      const gap = Math.abs(nearest - now);
-      if (gap > 1 && gap < reach) glideTo(nearest);
+      const first = Math.min(...snapPoints);
+      const lastPoint = Math.max(...snapPoints);
+      let targetPoint = now;
+
+      if (now < first) {
+        if (first - now <= reach) {
+          targetPoint = Math.abs(now) <= Math.abs(first - now) ? 0 : first;
+        }
+      } else if (now > lastPoint) {
+        const viewHeight = windowed ? window.innerHeight : root.clientHeight;
+        if (limit - lastPoint <= viewHeight) {
+          targetPoint = Math.abs(now - lastPoint) <= Math.abs(limit - now) ? lastPoint : limit;
+        } else if (now - lastPoint < reach) {
+          targetPoint = lastPoint;
+        }
+      } else {
+        targetPoint = snapPoints.reduce((best, point) =>
+          Math.abs(point - now) < Math.abs(best - now) ? point : best
+        );
+      }
+
+      if (Math.abs(targetPoint - now) > 1) glideTo(targetPoint);
     };
 
     const settleSoon = () => {
       window.clearTimeout(rest);
-      rest = window.setTimeout(settle, 140);
+      rest = window.setTimeout(settle, 160);
     };
 
     const onScroll = () => {

@@ -1,8 +1,32 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { ProjectCard } from '../ui/ProjectCard';
 import ScrollStack, { ScrollStackItem } from '../ui/ScrollStack';
 
+const ITEM_STACK_DISTANCE = 22;
+const ITEM_DISTANCE = 100;
+const HOLD_DISTANCE = 200;
+const STACK_MIN_TOP = 24;
+const DOCK_GAP = 16;
+
+const computeStackPosition = (cardHeight, cardCount) => {
+  if (typeof window === 'undefined') return 204;
+  const vh = window.innerHeight;
+  const vw = window.innerWidth;
+  const stackSpan = Math.max(0, cardCount - 1) * ITEM_STACK_DISTANCE;
+  const effectiveHeight = cardHeight > 0 ? cardHeight : Math.min(448, Math.max(352, vh * 0.5));
+  const dock = document.querySelector('.hud-dock');
+  const dockRect = dock ? dock.getBoundingClientRect() : null;
+  const dockClearance =
+    dockRect && dockRect.top > vh / 2
+      ? vh - dockRect.top + DOCK_GAP
+      : (vw <= 520 ? 58 : 68) + DOCK_GAP;
+  const rawTop = Math.round((vh - effectiveHeight) / 2 - stackSpan / 2);
+  const maxTop = vh - dockClearance - stackSpan - effectiveHeight;
+  return Math.round(Math.max(STACK_MIN_TOP, Math.min(rawTop, Math.max(STACK_MIN_TOP, maxTop))));
+};
+
 export const Projects = () => {
+  const sectionRef = useRef(null);
   const projectsData = [
     {
       year: '2023',
@@ -33,8 +57,36 @@ export const Projects = () => {
     }
   ];
 
+  const [stackPosition, setStackPosition] = useState(() => computeStackPosition(0, projectsData.length));
+
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return undefined;
+
+    const cards = Array.from(section.querySelectorAll('.scroll-stack-card'));
+    const updateStackPosition = () => {
+      const maxCardHeight = cards.reduce((max, card) => Math.max(max, card.offsetHeight), 0);
+      const nextTop = computeStackPosition(maxCardHeight, cards.length || projectsData.length);
+      setStackPosition(prev => (Math.abs(nextTop - prev) >= 1 ? nextTop : prev));
+    };
+
+    updateStackPosition();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateStackPosition) : null;
+    cards.forEach(card => observer?.observe(card));
+    window.addEventListener('resize', updateStackPosition, { passive: true });
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updateStackPosition);
+    };
+  }, [projectsData.length]);
+
   return (
-    <section className="w-full flex flex-col gap-lg relative z-10 pt-xl bg-transparent px-md pb-lg" id="projects">
+    <section
+      ref={sectionRef}
+      className="w-full flex flex-col gap-lg relative z-10 pt-xl bg-transparent px-md pb-lg"
+      id="projects"
+    >
       <div className="flex flex-wrap justify-between items-end gap-4 mb-md">
         <div className="inline-flex flex-col items-start max-w-full">
           <h2 className="font-['Space_Grotesk',sans-serif] text-[30px] sm:text-[36px] md:text-[42px] font-bold uppercase tracking-[0.09em] leading-[1.2] text-[#0f172a] dark:text-[#f1f5f9] text-left dark:[text-shadow:0_2px_18px_rgba(6,9,17,0.85),0_1px_3px_rgba(6,9,17,0.95)]">
@@ -55,10 +107,18 @@ export const Projects = () => {
       
       <ScrollStack
         useWindowScroll={true}
-        stackPosition="12%"
-        itemStackDistance={22}
-        itemDistance={100}
-        holdDistance={160}
+        stackPosition={stackPosition}
+        itemStackDistance={ITEM_STACK_DISTANCE}
+        itemDistance={ITEM_DISTANCE}
+        holdDistance={HOLD_DISTANCE}
+        blurAmount={2}
+        exitBlurAmount={4.5}
+        maxBlur={6}
+        dimAmount={0.22}
+        exitDimAmount={0.24}
+        exitScale={0.04}
+        smoothScroll={true}
+        snap={true}
       >
         {projectsData.map((project) => (
           <ScrollStackItem
