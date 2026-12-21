@@ -35,7 +35,7 @@ export const ProjectCard = ({
       </div>
       
       <div className={`w-full md:w-1/2 ${cardSideClass}`}>
-        <article className={`flex flex-col border border-light-outline dark:border-dark-outline bg-light-surface/75 dark:bg-dark-surface-container/75 backdrop-blur-sm brutal-shadow-lg group ${hoverTranslate} transition-transform cursor-pointer`}>
+        <article data-no-ghostfibers className={`flex flex-col border border-light-outline dark:border-dark-outline bg-light-surface/75 dark:bg-dark-surface-container/75 backdrop-blur-sm brutal-shadow-lg group ${hoverTranslate} transition-transform cursor-pointer`}>
           <div className={`h-48 border-b border-light-outline dark:border-dark-outline overflow-hidden relative bg-light-surface-container dark:bg-dark-surface-container-high ${!image ? 'flex justify-center items-center' : ''}`}>
             <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-electric-blue dark:border-dark-outline-glow z-20"></div>
             <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-electric-blue dark:border-dark-outline-glow z-20"></div>

@@ -11,6 +11,9 @@
     --color-accent-glow: #3B82F6;
     --dotgrid-opacity: 1;
     --molten-opacity: 0;
+    --topography-blur: 0px;
+    --topography-brightness: 1;
+    --topography-scale: 1;
   }
 
   .dark {
@@ -31,16 +34,32 @@
     scroll-snap-type: y mandatory;
   }
 
+  html.hide-scrollbar,
+  body.hide-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html.hide-scrollbar::-webkit-scrollbar,
+  body.hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   body {
     color: var(--color-on-surface);
   }
 
   #root {
     background-color: transparent;
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    min-height: 100vh;
+    width: 100%;
   }
 
   /* Reset border radius universally just in case */
-  * {
+  *:not(.intro-chromatic-card) {
     border-radius: 0px !important;
   }
 }
@@ -235,6 +254,37 @@
     animation: introDetailReveal 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
+  /* Optical Chromatic Hairline card (Intro section paragraph container) */
+  .intro-chromatic-card {
+    position: relative;
+    padding: 24px 26px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.64), rgba(241, 245, 249, 0.62));
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.08), 0 12px 32px rgba(15, 23, 42, 0.06);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .intro-chromatic-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle at 0% 0%, rgba(91, 140, 255, 0.09), transparent 55%);
+    pointer-events: none;
+  }
+
+  .dark .intro-chromatic-card {
+    background: linear-gradient(145deg, rgba(13, 20, 36, 0.62), rgba(7, 10, 18, 0.72));
+    border: 1px solid rgba(226, 232, 240, 0.08);
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.06), 0 12px 32px rgba(0, 0, 0, 0.38);
+  }
+
+  .dark .intro-chromatic-card::before {
+    background: radial-gradient(circle at 0% 0%, rgba(91, 140, 255, 0.12), transparent 55%);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     @keyframes pageReducedFadeIn {
       from { opacity: 0; }
@@ -266,4 +316,11 @@
       animation: none !important;
     }
   }
+}
+
+.site-footer {
+  background-color: var(--color-surface);
+  border-bottom: none;
+  box-shadow: 0 50vh 0 50vh var(--color-surface);
+  clip-path: inset(0 0 -100vh 0);
 }

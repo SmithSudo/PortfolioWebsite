@@ -1,7 +1,12 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import FluidGlass from '../ui/FluidGlass';
 import FlexCarousel from '../ui/FlexCarousel';
+import ScrollFloat from '../ui/ScrollFloat';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const HERO_GREETING = "Hello, I'm";
 const HERO_TITLE = 'RAJBEER DAS';
@@ -138,6 +143,16 @@ const interests = [
     <rect x="14" y="10.5" width="2.5" height="2.5" fill="${accent}" stroke="none" />
     <line x1="8.5" y1="15.5" x2="15.5" y2="15.5" />`,
   },
+  {
+    id: 'music',
+    label: 'Music',
+    note: 'Exploring genres across Latin Pop, Reggaeton, Indie, and Classical music.',
+    strokeWidth: '1.75',
+    renderSvg: (accent) => `<path d="M9 17V6l10-2v11" />
+    <line x1="9" y1="9.5" x2="19" y2="7.5" />
+    <rect x="5" y="15.5" width="4" height="3.5" fill="${accent}" stroke="none" />
+    <rect x="15" y="13.5" width="4" height="3.5" fill="${accent}" stroke="none" />`,
+  },
 ];
 
 const buildCarouselInterests = (isDark) =>
@@ -165,9 +180,26 @@ export const Intro = () => {
   const [isIntroVisible, setIsIntroVisible] = useState(true);
   const [isInterestsVisible, setIsInterestsVisible] = useState(true);
   const [activeSection, setActiveSection] = useState('hero');
+  const [typedLength, setTypedLength] = useState(0);
+  const [cursorVisible, setCursorVisible] = useState(true);
   const [isDark, setIsDark] = useState(() =>
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : true
   );
+
+  useEffect(() => {
+    if (typedLength >= HERO_SUBTITLE.length) return;
+    const timeoutId = window.setTimeout(() => {
+      setTypedLength((prev) => Math.min(prev + 1, HERO_SUBTITLE.length));
+    }, 25);
+    return () => window.clearTimeout(timeoutId);
+  }, [typedLength]);
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      setCursorVisible((prev) => !prev);
+    }, 500);
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -281,21 +313,44 @@ export const Intro = () => {
     ctx.font = bodyFont;
     ctx.fillStyle = isDark ? '#FFFFFF' : '#000000';
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-    y = startY + greetingBlockHeight + greetingGap + headingBlockHeight + gap + bodyAscent;
-    for (const line of bodyLines) {
-      ctx.fillText(line, textX, y);
-      y += bodyLineHeight;
+    const bodyStartY = startY + greetingBlockHeight + greetingGap + headingBlockHeight + gap + bodyAscent;
+
+    let remaining = typedLength;
+    let lastLineText = '';
+    let lastLineY = bodyStartY;
+
+    for (let i = 0; i < bodyLines.length; i++) {
+      if (remaining <= 0 && i > 0) break;
+      const line = bodyLines[i];
+      const sliceLen = Math.min(line.length, Math.max(0, remaining));
+      const drawn = line.slice(0, sliceLen);
+      const lineY = bodyStartY + i * bodyLineHeight;
+      if (drawn) {
+        ctx.fillText(drawn, textX, lineY);
+      }
+      lastLineText = drawn;
+      lastLineY = lineY;
+      remaining -= line.length + 1;
+      if (remaining <= 0) break;
+    }
+
+    if (cursorVisible) {
+      const cursorX = textX + ctx.measureText(lastLineText).width;
+      ctx.fillText('_', cursorX, lastLineY);
     }
 
     ctx.restore();
     return true;
-  }, []);
+  }, [typedLength, cursorVisible]);
 
   const scrollToSection = useCallback((targetId) => {
     const target = document.getElementById(targetId);
     if (!target) return;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
+    target.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: targetId === 'interests' ? 'end' : 'center',
+    });
   }, []);
 
   useEffect(() => {
@@ -308,6 +363,7 @@ export const Intro = () => {
 
     const rootStyle = html.style;
     let lastMoltenOpacity = null;
+    let lastTopographyBlur = null;
 
     const formatOpacity = (value) => (value === 0 ? '0' : value === 1 ? '1' : value.toFixed(4));
 
@@ -319,10 +375,23 @@ export const Intro = () => {
       rootStyle.setProperty('--molten-opacity', formatOpacity(clamped));
     };
 
+    const setTopographyBlur = (amount) => {
+      const clamped = Math.min(1, Math.max(0, amount));
+      if (lastTopographyBlur === clamped) return;
+      lastTopographyBlur = clamped;
+      rootStyle.setProperty('--topography-blur', clamped === 0 ? '0px' : `${(clamped * 5).toFixed(2)}px`);
+      rootStyle.setProperty('--topography-brightness', clamped === 0 ? '1' : (1 - clamped * 0.12).toFixed(3));
+      rootStyle.setProperty('--topography-scale', clamped === 0 ? '1' : (1 + clamped * 0.03).toFixed(4));
+    };
+
     const resetBackgroundCrossfade = () => {
       lastMoltenOpacity = 0;
+      lastTopographyBlur = 0;
       rootStyle.setProperty('--dotgrid-opacity', '1');
       rootStyle.setProperty('--molten-opacity', '0');
+      rootStyle.setProperty('--topography-blur', '0px');
+      rootStyle.setProperty('--topography-brightness', '1');
+      rootStyle.setProperty('--topography-scale', '1');
     };
 
     const resetHeroStyles = () => {
@@ -352,6 +421,14 @@ export const Intro = () => {
         const t = Math.min(1, Math.max(0, (scrollY - startY) / (endY - startY)));
         const eased = t * t * (3 - 2 * t);
         setBackgroundCrossfade(eased);
+
+        const introHeight = Math.max(introSectionRef.current?.offsetHeight ?? window.innerHeight, 1);
+        const interestsTop = interestsSectionRef.current?.offsetTop ?? introTop + introHeight;
+        const blurStartY = introTop + introHeight * 0.25;
+        const blurEndY = Math.max(blurStartY + 1, interestsTop);
+        const blurT = Math.min(1, Math.max(0, (scrollY - blurStartY) / (blurEndY - blurStartY)));
+        const blurEased = blurT * blurT * (3 - 2 * blurT);
+        setTopographyBlur(blurEased);
       }
 
       if (heroSectionRef.current && heroContentRef.current) {
@@ -431,20 +508,59 @@ export const Intro = () => {
       }
     }
 
+    const interestsNode = interestsSectionRef.current;
+    const footerEl = document.querySelector('footer.site-footer');
+
+    const updateFooterOffset = () => {
+      if (!interestsNode || !footerEl) return;
+      const mainEl = interestsNode.closest('main');
+      const mainPadBottom = mainEl ? parseFloat(window.getComputedStyle(mainEl).paddingBottom) || 0 : 0;
+      const footerMarginTop = parseFloat(window.getComputedStyle(footerEl).marginTop) || 0;
+      const footerHeight = footerEl.getBoundingClientRect().height;
+      const totalOffset = Math.ceil(mainPadBottom + footerMarginTop + footerHeight);
+      interestsNode.style.setProperty('--intro-footer-offset', `${totalOffset}px`);
+    };
+
+    const handleResize = () => {
+      updateFooterOffset();
+      handleScroll();
+    };
+
+    let footerObserver = null;
+    if (footerEl && typeof ResizeObserver !== 'undefined') {
+      footerObserver = new ResizeObserver(updateFooterOffset);
+      footerObserver.observe(footerEl);
+    }
+
+    updateFooterOffset();
     updateScrollEffects();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleScroll, { passive: true });
+    window.addEventListener('resize', handleResize, { passive: true });
     mediaQuery.addEventListener('change', handleMotionChange);
 
     return () => {
       html.classList.remove('intro-scroll-snap');
       window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
+      window.removeEventListener('resize', handleResize);
       mediaQuery.removeEventListener('change', handleMotionChange);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
+      footerObserver?.disconnect();
+      interestsNode?.style.removeProperty('--intro-footer-offset');
       introObserver?.disconnect();
       interestsObserver?.disconnect();
       resetBackgroundCrossfade();
+    };
+  }, []);
+
+  useEffect(() => {
+    const refresh = () => {
+      window.requestAnimationFrame(() => ScrollTrigger.refresh());
+    };
+    const timeoutId = window.setTimeout(refresh, 900);
+    window.addEventListener('load', refresh);
+    return () => {
+      window.clearTimeout(timeoutId);
+      window.removeEventListener('load', refresh);
     };
   }, []);
 
@@ -514,6 +630,7 @@ export const Intro = () => {
             className="w-full h-full"
             text=""
             renderOverlay={renderHeroOverlay}
+            overlayKey={`${typedLength}:${cursorVisible ? 1 : 0}`}
             background="transparent"
             shape="prism"
             size={270}
@@ -561,18 +678,43 @@ export const Intro = () => {
       <section
         id="my-introduction"
         ref={introSectionRef}
-        className="w-full min-h-screen py-16 md:py-24 px-md flex flex-col justify-center items-start gap-lg snap-center snap-always bg-light-surface/65 dark:bg-dark-surface/65 border-t border-light-outline dark:border-dark-outline"
+        className="w-full min-h-screen py-16 md:py-24 px-md flex flex-col justify-center items-start gap-lg snap-center snap-always bg-transparent"
       >
-        <h2
-          className={`font-headline-md text-headline-md md:text-[32px] uppercase tracking-wider text-electric-blue dark:text-electric-blue-glow border-b-2 border-electric-blue dark:border-electric-blue-glow pb-sm ${
-            isIntroVisible ? 'intro-heading-lock' : 'intro-reveal-hidden'
-          }`}
+        <div
+          className="inline-flex flex-col items-start max-w-full"
           style={{ position: 'relative', zIndex: 10 }}
         >
-          MY INTRODUCTION
-        </h2>
+          <ScrollFloat
+            containerClassName="-my-3 -mr-6 -ml-2 py-3 pr-6 pl-2 font-['Space_Grotesk',sans-serif] text-[30px] sm:text-[36px] md:text-[42px] font-bold uppercase tracking-[0.09em] leading-[1.2] text-[#0f172a] dark:text-[#f1f5f9] text-left"
+            textClassName="font-['Space_Grotesk',sans-serif] text-[30px] sm:text-[36px] md:text-[42px] font-bold uppercase tracking-[0.09em] leading-[1.2] text-[#0f172a] dark:text-[#f1f5f9] text-left dark:[&_.scroll-float-word:nth-of-type(2)]:text-white [&_.scroll-float-word:nth-of-type(2)]:[text-shadow:-1.5px_0_0_rgba(56,189,248,0.85),1.5px_0_0_rgba(251,146,60,0.85),0_0_22px_rgba(91,140,255,0.35)]"
+            effect="float"
+            splitBy="chars"
+            direction="up"
+            order="start"
+            fromColor="currentColor"
+            animationDuration={1.15}
+            ease="back.inOut(2)"
+            scrollStart="top 85%"
+            scrollEnd="bottom 15%"
+            stagger={0.032}
+            distance={120}
+            stretch={2.3}
+            smoothing={1.1}
+            scrub={false}
+            toggleActions="restart reset restart reset"
+          >
+            MY INTRODUCTION
+          </ScrollFloat>
+          <div
+            aria-hidden="true"
+            className="mt-2 w-full flex items-center pointer-events-none dark:[filter:drop-shadow(0_0_12px_rgba(59,130,246,0.45))]"
+          >
+            <span className="w-1 h-1 shrink-0 bg-[#0055FF] dark:bg-[#3B82F6]" />
+            <span className="h-[2px] flex-1 bg-[linear-gradient(to_right,#0055FF_0%,transparent_100%)] dark:bg-[linear-gradient(to_right,#3B82F6_0%,rgba(56,189,248,0.5)_55%,transparent_100%)]" />
+          </div>
+        </div>
         <div
-          className={`w-full max-w-3xl flex flex-col gap-md font-body-lg text-body-lg text-light-on-surface dark:text-dark-on-surface-container bg-light-surface/75 dark:bg-dark-surface-container/75 backdrop-blur-sm border border-light-outline dark:border-dark-outline brutal-shadow p-lg transition-all duration-150 hover:border-electric-blue dark:hover:border-dark-outline-glow hover:shadow-[6px_6px_0_0_theme(colors.electric-blue)] hover:-translate-x-[2px] hover:-translate-y-[2px] motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0 focus-within:border-electric-blue dark:focus-within:border-dark-outline-glow ${
+          className={`intro-chromatic-card w-full max-w-3xl flex flex-col gap-md font-body-lg text-body-lg text-light-on-surface dark:text-dark-on-surface-container ${
             isIntroVisible ? 'intro-card-lock' : 'intro-reveal-hidden'
           }`}
           style={{ position: 'relative', zIndex: 10 }}
@@ -590,17 +732,38 @@ export const Intro = () => {
       <section
         id="interests"
         ref={interestsSectionRef}
-        className="w-full min-h-screen py-16 md:py-24 px-md flex flex-col justify-center items-start gap-lg snap-center snap-always bg-light-surface/65 dark:bg-dark-surface/65 border-t border-light-outline dark:border-dark-outline"
+        className="w-full min-h-[calc(100dvh-var(--intro-footer-offset,251px))] sm:min-h-[calc(100dvh-var(--intro-footer-offset,217px))] md:min-h-[calc(100dvh-var(--intro-footer-offset,183px))] scroll-mb-[var(--intro-footer-offset,251px)] sm:scroll-mb-[var(--intro-footer-offset,217px)] md:scroll-mb-[var(--intro-footer-offset,183px)] py-6 md:py-8 px-md flex flex-col justify-center items-start gap-lg snap-end snap-always bg-transparent"
       >
-        <h2
-          className={`font-headline-md text-headline-md md:text-[32px] uppercase tracking-wider text-electric-blue dark:text-electric-blue-glow border-b-2 border-electric-blue dark:border-electric-blue-glow pb-sm ${
-            isInterestsVisible ? 'intro-heading-lock' : 'intro-reveal-hidden'
-          }`}
-        >
-          A FEW INTERESTS OF MINE
-        </h2>
+        <div className="inline-flex flex-col items-start max-w-full">
+          <ScrollFloat
+            containerClassName="-my-3 -mr-6 -ml-2 py-3 pr-6 pl-2 font-['Space_Grotesk',sans-serif] text-[30px] sm:text-[36px] md:text-[42px] font-bold uppercase tracking-[0.09em] leading-[1.2] text-[#0f172a] dark:text-[#f1f5f9] text-left"
+            textClassName="font-['Space_Grotesk',sans-serif] text-[30px] sm:text-[36px] md:text-[42px] font-bold uppercase tracking-[0.09em] leading-[1.2] text-[#0f172a] dark:text-[#f1f5f9] text-left dark:[&_.scroll-float-word:nth-of-type(3)]:text-white [&_.scroll-float-word:nth-of-type(3)]:[text-shadow:-1.5px_0_0_rgba(56,189,248,0.85),1.5px_0_0_rgba(251,146,60,0.85),0_0_22px_rgba(91,140,255,0.35)]"
+            effect="float"
+            splitBy="chars"
+            direction="up"
+            order="start"
+            fromColor="currentColor"
+            animationDuration={1.15}
+            ease="back.inOut(2)"
+            scrollStart="top 90%"
+            scrollEnd="top 35%"
+            stagger={0.032}
+            distance={120}
+            stretch={2.3}
+            smoothing={1.1}
+          >
+            A Few Interests of Mine
+          </ScrollFloat>
+          <div
+            aria-hidden="true"
+            className="mt-2 w-full flex items-center pointer-events-none dark:[filter:drop-shadow(0_0_12px_rgba(59,130,246,0.45))]"
+          >
+            <span className="w-1 h-1 shrink-0 bg-[#0055FF] dark:bg-[#3B82F6]" />
+            <span className="h-[2px] flex-1 bg-[linear-gradient(to_right,#0055FF_0%,transparent_100%)] dark:bg-[linear-gradient(to_right,#3B82F6_0%,rgba(56,189,248,0.5)_55%,transparent_100%)]" />
+          </div>
+        </div>
 
-        <div style={{ width: '100%', height: '560px', position: 'relative' }}>
+        <div style={{ width: '100%', height: 'clamp(380px, 52vh, 520px)', position: 'relative' }}>
           <FlexCarousel
             items={carouselInterests}
             preset="liquid"

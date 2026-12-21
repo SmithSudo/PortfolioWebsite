@@ -36,11 +36,11 @@ const socialLinks = [
 export const Footer = () => {
   return (
     <footer
-      className="w-full bg-light-surface/80 dark:bg-dark-surface/80 backdrop-blur-sm border-t border-light-outline-strong dark:border-dark-outline mt-xl flex flex-col md:flex-row justify-between items-center px-margin py-lg gap-md font-code-sm text-code-sm uppercase relative z-10 snap-end"
+      className="site-footer w-full bg-light-surface dark:bg-dark-surface border-t border-light-outline-strong dark:border-dark-outline mt-xl flex flex-col md:flex-row justify-between items-center px-margin py-lg gap-md font-code-sm text-code-sm uppercase relative z-10 snap-end"
       style={{ position: 'relative', zIndex: 10 }}
     >
       <div className="text-light-secondary dark:text-dark-secondary text-center md:text-left">
-        BUILT BY RAJBEER DAS // ALL RIGHTS RESERVED
+        BUILT BY RAJBEER DAS
       </div>
 
       <div className="flex flex-col sm:flex-row items-center gap-md">

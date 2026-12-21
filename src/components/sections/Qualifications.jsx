@@ -5,19 +5,31 @@ export const Qualifications = () => {
   return (
     <>
       {/* Divider */}
-      <div className="w-full border-t border-light-outline-strong dark:border-dark-outline my-xl relative">
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-light-surface dark:bg-dark-surface px-4 font-code-sm text-code-sm text-light-secondary dark:text-dark-secondary">SECTION_END</div>
-      </div>
+      <div className="w-full border-t border-light-outline-strong dark:border-dark-outline my-xl relative" />
 
-      <section className="w-full flex flex-col gap-lg relative z-10 bg-light-surface/65 dark:bg-dark-surface/65 border-t border-light-outline dark:border-dark-outline py-lg px-md" id="quals">
-        <h2 className="font-headline-md text-headline-md uppercase inline-block border-b border-light-outline-strong dark:border-dark-outline pb-1 mb-md w-fit text-light-on-surface dark:text-dark-on-surface">Qualifications.log</h2>
+      <section className="w-full flex flex-col gap-lg relative z-10 bg-transparent py-lg px-md" id="quals">
+        <div className="inline-flex flex-col items-start self-start max-w-full mb-md">
+          <h2 className="font-['Space_Grotesk',sans-serif] text-[30px] sm:text-[36px] md:text-[42px] font-bold uppercase tracking-[0.09em] leading-[1.2] text-[#0f172a] dark:text-[#f1f5f9] text-left dark:[text-shadow:0_2px_18px_rgba(6,9,17,0.85),0_1px_3px_rgba(6,9,17,0.95)]">
+            MY{' '}
+            <span className="inline-block whitespace-nowrap dark:text-white [text-shadow:-1.5px_0_0_rgba(56,189,248,0.85),1.5px_0_0_rgba(251,146,60,0.85),0_0_22px_rgba(91,140,255,0.35)] dark:[text-shadow:-1.5px_0_0_rgba(56,189,248,0.85),1.5px_0_0_rgba(251,146,60,0.85),0_0_22px_rgba(91,140,255,0.35),0_2px_18px_rgba(6,9,17,0.85),0_1px_3px_rgba(6,9,17,0.95)]">
+              QUALIFICATIONS
+            </span>
+          </h2>
+          <div
+            aria-hidden="true"
+            className="mt-2 w-full flex items-center pointer-events-none dark:[filter:drop-shadow(0_0_12px_rgba(59,130,246,0.45))_drop-shadow(0_1px_3px_rgba(6,9,17,0.95))_drop-shadow(0_2px_12px_rgba(6,9,17,0.85))]"
+          >
+            <span className="w-1 h-1 shrink-0 bg-[#0055FF] dark:bg-[#3B82F6]" />
+            <span className="h-[2px] flex-1 bg-[linear-gradient(to_right,#0055FF_0%,transparent_100%)] dark:bg-[linear-gradient(to_right,#3B82F6_0%,rgba(56,189,248,0.5)_55%,transparent_100%)]" />
+          </div>
+        </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-margin">
           {/* Roles */}
-          <div className="flex flex-col gap-md border border-light-outline dark:border-dark-outline p-md bg-light-surface/75 dark:bg-dark-surface-container/75 backdrop-blur-sm brutal-shadow">
+          <div data-no-heatwave className="flex flex-col gap-md border border-light-outline dark:border-dark-outline p-md bg-light-surface/75 dark:bg-dark-surface-container/75 backdrop-blur-sm brutal-shadow">
             <div className="flex items-center gap-2 border-b border-light-outline-strong dark:border-dark-outline pb-2 mb-2 text-light-on-surface dark:text-dark-on-surface">
-              <span className="material-symbols-outlined">work</span>
-              <h3 className="font-label-bold text-label-bold uppercase">Work History</h3>
+              <span className="material-symbols-outlined">school</span>
+              <h3 className="font-label-bold text-label-bold uppercase">Education</h3>
             </div>
             
             <div className="flex gap-4 items-start group">
@@ -40,7 +52,7 @@ export const Qualifications = () => {
           </div>
 
           {/* Skills */}
-          <div className="flex flex-col gap-md border border-light-outline dark:border-dark-outline p-md bg-light-surface/75 dark:bg-dark-surface-container/75 backdrop-blur-sm brutal-shadow">
+          <div data-no-heatwave className="flex flex-col gap-md border border-light-outline dark:border-dark-outline p-md bg-light-surface/75 dark:bg-dark-surface-container/75 backdrop-blur-sm brutal-shadow">
             <div className="flex items-center gap-2 border-b border-light-outline-strong dark:border-dark-outline pb-2 mb-2 text-light-on-surface dark:text-dark-on-surface">
               <span className="material-symbols-outlined">code_blocks</span>
               <h3 className="font-label-bold text-label-bold uppercase">Core Protocols</h3>
@@ -52,6 +64,7 @@ export const Qualifications = () => {
               <Tag>Rust</Tag>
               <Tag>CSS</Tag>
               <Tag>JS</Tag>
+              <Tag>GIT</Tag>
             </div>
           </div>
         </div>
