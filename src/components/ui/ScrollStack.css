@@ -1,0 +1,149 @@
+.scroll-stack {
+  position: relative;
+  width: 100%;
+}
+
+.scroll-stack--contained {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.scroll-stack__inner {
+  position: relative;
+  padding-inline: clamp(0.5rem, 2vw, 1.75rem);
+}
+
+.scroll-stack__slot {
+  position: sticky;
+}
+
+.scroll-stack-card {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: clamp(22rem, 50vh, 28rem);
+  height: auto;
+  padding: clamp(2rem, 3.2vw, 3rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  border-radius: 20px;
+  overflow: hidden;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--color-surface) 86%, transparent) 0%,
+    color-mix(in srgb, var(--color-surface-container) 92%, transparent) 100%
+  );
+  -webkit-backdrop-filter: blur(8px) saturate(1.1);
+  backdrop-filter: blur(8px) saturate(1.1);
+  border: 1px solid var(--color-outline-subtle);
+  color: var(--color-on-surface);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-surface) 92%, transparent),
+    0 18px 44px -20px color-mix(in srgb, var(--color-on-surface) 14%, transparent);
+  transform-origin: 50% 0;
+  will-change: transform;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.scroll-stack-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 65% 50% at 0% 0%, color-mix(in srgb, var(--color-accent) 7%, transparent), transparent 60%),
+    radial-gradient(ellipse 55% 45% at 100% 100%, color-mix(in srgb, var(--color-accent-glow) 6%, transparent), transparent 60%);
+}
+
+.scroll-stack-card[data-active='true'] {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-outline-subtle));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-accent) 28%, var(--color-surface)),
+    0 22px 54px -20px color-mix(in srgb, var(--color-on-surface) 22%, transparent);
+}
+
+.scroll-stack-card:hover {
+  border-color: var(--color-accent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-surface) 96%, transparent),
+    0 18px 48px -18px color-mix(in srgb, var(--color-accent) 20%, transparent);
+}
+
+.dark .scroll-stack-card {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--color-surface-container) 82%, transparent) 0%,
+    color-mix(in srgb, var(--color-surface) 90%, transparent) 100%
+  );
+  -webkit-backdrop-filter: blur(8px) saturate(1.2);
+  backdrop-filter: blur(8px) saturate(1.2);
+  border: 1px solid var(--color-outline);
+  color: var(--color-on-surface);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-on-surface) 10%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--color-accent) 12%, transparent),
+    0 -14px 40px -18px color-mix(in srgb, var(--color-surface) 65%, transparent),
+    0 24px 56px -24px color-mix(in srgb, var(--color-surface) 88%, transparent);
+}
+
+.dark .scroll-stack-card::before {
+  background:
+    radial-gradient(ellipse 65% 50% at 0% 0%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 60%),
+    radial-gradient(ellipse 55% 45% at 100% 100%, color-mix(in srgb, var(--color-accent-glow) 12%, transparent), transparent 60%);
+}
+
+.dark .scroll-stack-card[data-active='true'] {
+  border-color: color-mix(in srgb, var(--color-accent-glow) 45%, var(--color-outline));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-accent-glow) 28%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--color-accent-glow) 18%, transparent),
+    0 0 28px -10px color-mix(in srgb, var(--color-accent-glow) 24%, transparent),
+    0 -14px 40px -18px color-mix(in srgb, var(--color-surface) 65%, transparent),
+    0 24px 56px -24px color-mix(in srgb, var(--color-surface) 88%, transparent);
+}
+
+.dark .scroll-stack-card:hover {
+  border-color: var(--color-accent-glow);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-on-surface) 14%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--color-accent-glow) 22%, transparent),
+    0 0 28px -6px color-mix(in srgb, var(--color-accent-glow) 28%, transparent),
+    0 -14px 40px -18px color-mix(in srgb, var(--color-surface) 65%, transparent),
+    0 24px 56px -24px color-mix(in srgb, var(--color-surface) 88%, transparent);
+}
+
+.scroll-stack-card > :not(.scroll-stack-card__shade) {
+  position: relative;
+  z-index: 1;
+}
+
+.scroll-stack-card__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background: var(--color-on-surface);
+  opacity: var(--scroll-stack-dim, 0);
+  pointer-events: none;
+}
+
+.dark .scroll-stack-card__shade {
+  background: var(--color-surface);
+}
+
+@media (forced-colors: active) {
+  .scroll-stack-card {
+    border: 1px solid CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-stack-card {
+    transition: none;
+  }
+}
