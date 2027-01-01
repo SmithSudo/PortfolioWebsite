@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { createPortal } from 'react-dom';
 import { ProjectCard } from '../ui/ProjectCard';
 import { WirelessLightDiagram } from '../ui/WirelessLightDiagram';
+import { TrackArchitectureDiagram, TrackArchitectureSvg } from '../ui/TrackArchitectureDiagram';
 import { useViewport } from '../../hooks/useViewport';
 
 const PROJECTS_DATA = [
@@ -17,10 +18,19 @@ const PROJECTS_DATA = [
   {
     year: '2026',
     headerLabel: 'TRACK // MACOS',
-    title: 'TRACK — LOCAL-FIRST WORKSPACE',
-    description: 'A native macOS desktop app powered by a pure-Rust core and SQLite. Built for zero-latency, offline-first tracking of coursework, projects, and deadlines.',
+    title: 'TRACK STUDY & TASK MANAGER',
+    description: 'Offline macOS desktop app for tracking coursework, projects, and deadlines, built with Rust, Tauri, and SQLite.',
     version: 'BETA',
-    image: '',
+    preview: TrackArchitectureDiagram,
+    previewModal: TrackArchitectureSvg,
+    previewLabel: 'ARCH',
+    previewAriaLabel: 'FIG.02 // SYSTEM_OVERVIEW',
+    image: '/images/track-preview.png',
+    imageLabel: 'UI',
+    imageAlt: 'Track macOS study and task manager dashboard',
+    imageWidth: 2940,
+    imageHeight: 1912,
+    disableDither: true,
     stack: ['RUST', 'TAURI V2', 'SQLITE'],
     markerColor: 'bg-electric-blue'
   }
